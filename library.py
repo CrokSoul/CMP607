@@ -33,6 +33,13 @@ class Library:
         else:
             print("Book not found!")
 
+    def remove_book(self, isbn):
+        if isbn in self.books:
+            del self.books[isbn]
+            print("Book removed successfully!")
+        else:
+            print("Book not found!")
+
 
 library = Library()
 
@@ -47,3 +54,11 @@ library.view_books()
 # Search for a book
 print("\n--- Search ---")
 library.search_book("102")
+
+# Remove a book
+print("\n--- Remove Book ---")
+library.remove_book("101")
+
+# Show remaining books
+print("\n--- Remaining Books ---")
+library.view_books()
