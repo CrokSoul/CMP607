@@ -1,4 +1,4 @@
-
+import os
 from member import Member
 
 
@@ -109,53 +109,78 @@ class Library:
         del self.members[member_id]
         print("Member removed successfully!")
 
+def clear_screen():
+    os.system("cls" if os.name == "nt" else "clear")
+
 
 def main():
     library = Library()
 
     while True:
-        print("\n===== NCL-Coll Library =====")
-        print("1. Add Book")
-        print("2. View All Books")
-        print("3. Search Book")
-        print("4. Remove Book")
-        print("5. Update Book")
-        print("6. Register Member")
-        print("7. View Members")
-        print("8. Search Member")
-        print("9. Remove Member")
-        print("10. Exit")
+        clear_screen()
+
+        print("=" * 50)
+        print("          NCL-COLL LIBRARY SYSTEM")
+        print("=" * 50)
+
+        print("\n  BOOK MANAGEMENT")
+        print("  1. Add Book")
+        print("  2. View All Books")
+        print("  3. Search Book")
+        print("  4. Remove Book")
+        print("  5. Update Book")
+
+        print("\n  MEMBER MANAGEMENT")
+        print("  6. Register Member")
+        print("  7. View Members")
+        print("  8. Search Member")
+        print("  9. Remove Member")
+
+        print("\n  0. Exit")
+        print("-" * 50)
 
         choice = input("Enter your choice: ")
 
+        clear_screen()
+        print("-" * 50)
+
         if choice == "1":
+            print("ADD BOOK\n")
+
             title = input("Enter title: ")
             author = input("Enter author: ")
             isbn = input("Enter ISBN: ")
             genre = input("Enter genre: ")
 
-            if not title.strip() or not author.strip() or not isbn.strip() or not genre.strip():
+            if not all([title.strip(), author.strip(),
+                        isbn.strip(), genre.strip()]):
                 print("All book fields are required!")
             else:
                 book = Book(title, author, isbn, genre)
                 library.add_book(book)
 
         elif choice == "2":
+            print("ALL BOOKS\n")
             library.view_books()
 
         elif choice == "3":
+            print("SEARCH BOOK\n")
             isbn = input("Enter ISBN: ")
             library.search_book(isbn)
 
         elif choice == "4":
+            print("REMOVE BOOK\n")
             isbn = input("Enter ISBN: ")
             library.remove_book(isbn)
 
         elif choice == "5":
+            print("UPDATE BOOK\n")
             isbn = input("Enter ISBN: ")
             library.update_book(isbn)
 
         elif choice == "6":
+            print("REGISTER MEMBER\n")
+
             member_id = input("Enter Member ID: ")
             name = input("Enter Member Name: ")
 
@@ -166,22 +191,28 @@ def main():
                 library.add_member(member)
 
         elif choice == "7":
+            print("ALL MEMBERS\n")
             library.view_members()
 
         elif choice == "8":
+            print("SEARCH MEMBER\n")
             member_id = input("Enter Member ID: ")
             library.search_member(member_id)
 
         elif choice == "9":
+            print("REMOVE MEMBER\n")
             member_id = input("Enter Member ID: ")
             library.remove_member(member_id)
 
-        elif choice == "10":
+        elif choice == "0":
             print("Goodbye!")
             break
 
         else:
             print("Invalid choice. Please try again.")
+
+        print("-" * 50)
+        input("\nPress Enter to return to the main menu...")
 
 
 if __name__ == "__main__":
