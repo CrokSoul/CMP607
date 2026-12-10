@@ -1,4 +1,6 @@
+
 import os
+import subprocess
 from member import Member
 
 
@@ -60,14 +62,14 @@ class Library:
         author = input("New author: ")
         genre = input("New genre: ")
 
-        if title:
-            book.title = title
+        if title.strip():
+            book.title = title.strip()
 
-        if author:
-            book.author = author
+        if author.strip():
+            book.author = author.strip()
 
-        if genre:
-            book.genre = genre
+        if genre.strip():
+            book.genre = genre.strip()
 
         print("Book updated successfully!")
 
@@ -109,8 +111,12 @@ class Library:
         del self.members[member_id]
         print("Member removed successfully!")
 
+
 def clear_screen():
-    os.system("cls" if os.name == "nt" else "clear")
+    if os.name == "nt":
+        subprocess.run("cls", shell=True, check=False)
+    else:
+        subprocess.run(["clear"], check=False)
 
 
 def main():
