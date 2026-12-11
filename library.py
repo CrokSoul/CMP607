@@ -1,22 +1,19 @@
 
 import os
 import subprocess
+
+from book import Book
 from member import Member
-
-
-class Book:
-    def __init__(self, title, author, isbn, genre):
-        self.title = title
-        self.author = author
-        self.isbn = isbn
-        self.genre = genre
-        self.available = True
+from generator import generate_books, generate_members
 
 
 class Library:
     def __init__(self):
         self.books = {}
         self.members = {}
+
+        self.next_book_id = 1
+        self.next_member_id = 1
 
     # Book Management
 
@@ -32,8 +29,13 @@ class Library:
             print("Library is empty!")
             return
 
+        print(f"Total books: {len(self.books)}\n")
+
         for book in self.books.values():
-            print(book.isbn, "-", book.title, "-", book.author)
+            print(
+                f"{book.isbn} - {book.title} - "
+                f"{book.author} - {book.genre}"
+            )
 
     def search_book(self, isbn):
         if isbn in self.books:
@@ -87,6 +89,8 @@ class Library:
             print("No members registered!")
             return
 
+        print(f"Total members: {len(self.members)}\n")
+
         for member in self.members.values():
             print(member.member_id, "-", member.name)
 
@@ -112,11 +116,32 @@ class Library:
         print("Member removed successfully!")
 
 
+# Console Interface
+
 def clear_screen():
     if os.name == "nt":
         subprocess.run("cls", shell=True, check=False)
     else:
         subprocess.run(["clear"], check=False)
+
+
+def get_generation_count():
+    try:
+        count = int(input("How many records? "))
+
+        if count <= 0:
+            print("Please enter a positive number!")
+            return None
+
+        if count > 100000:
+            print("Maximum is 100000 records at once!")
+            return None
+
+        return count
+
+    except ValueError:
+        print("Invalid number!")
+        return None
 
 
 def main():
@@ -142,10 +167,14 @@ def main():
         print("  8. Search Member")
         print("  9. Remove Member")
 
+        print("\n  DATA GENERATION")
+        print("  10. Generate Random Books")
+        print("  11. Generate Random Members")
+
         print("\n  0. Exit")
         print("-" * 50)
 
-        choice = input("Enter your choice: ")
+        choice = input("Enter your choice: ").strip()
 
         clear_screen()
         print("-" * 50)
@@ -153,13 +182,12 @@ def main():
         if choice == "1":
             print("ADD BOOK\n")
 
-            title = input("Enter title: ")
-            author = input("Enter author: ")
-            isbn = input("Enter ISBN: ")
-            genre = input("Enter genre: ")
+            title = input("Enter title: ").strip()
+            author = input("Enter author: ").strip()
+            isbn = input("Enter ISBN: ").strip()
+            genre = input("Enter genre: ").strip()
 
-            if not all([title.strip(), author.strip(),
-                        isbn.strip(), genre.strip()]):
+            if not all([title, author, isbn, genre]):
                 print("All book fields are required!")
             else:
                 book = Book(title, author, isbn, genre)
@@ -171,26 +199,26 @@ def main():
 
         elif choice == "3":
             print("SEARCH BOOK\n")
-            isbn = input("Enter ISBN: ")
+            isbn = input("Enter ISBN: ").strip()
             library.search_book(isbn)
 
         elif choice == "4":
             print("REMOVE BOOK\n")
-            isbn = input("Enter ISBN: ")
+            isbn = input("Enter ISBN: ").strip()
             library.remove_book(isbn)
 
         elif choice == "5":
             print("UPDATE BOOK\n")
-            isbn = input("Enter ISBN: ")
+            isbn = input("Enter ISBN: ").strip()
             library.update_book(isbn)
 
         elif choice == "6":
             print("REGISTER MEMBER\n")
 
-            member_id = input("Enter Member ID: ")
-            name = input("Enter Member Name: ")
+            member_id = input("Enter Member ID: ").strip()
+            name = input("Enter Member Name: ").strip()
 
-            if not member_id.strip() or not name.strip():
+            if not member_id or not name:
                 print("Member ID and name cannot be empty!")
             else:
                 member = Member(member_id, name)
@@ -202,13 +230,29 @@ def main():
 
         elif choice == "8":
             print("SEARCH MEMBER\n")
-            member_id = input("Enter Member ID: ")
+            member_id = input("Enter Member ID: ").strip()
             library.search_member(member_id)
 
         elif choice == "9":
             print("REMOVE MEMBER\n")
-            member_id = input("Enter Member ID: ")
+            member_id = input("Enter Member ID: ").strip()
             library.remove_member(member_id)
+
+        elif choice == "10":
+            print("GENERATE RANDOM BOOKS\n")
+
+            count = get_generation_count()
+
+            if count is not None:
+                generate_books(library, count)
+
+        elif choice == "11":
+            print("GENERATE RANDOM MEMBERS\n")
+
+            count = get_generation_count()
+
+            if count is not None:
+                generate_members(library, count)
 
         elif choice == "0":
             print("Goodbye!")
