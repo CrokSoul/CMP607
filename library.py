@@ -45,11 +45,17 @@ class Library:
             print("Book not found!")
 
     def remove_book(self, isbn):
-        if isbn in self.books:
-            del self.books[isbn]
-            print("Book removed successfully!")
-        else:
+        if isbn not in self.books:
             print("Book not found!")
+            return
+
+        if not self.books[isbn].available:
+            print("Borrowed books cannot be removed!")
+            return
+
+        del self.books[isbn]
+        print("Book removed successfully!")
+
 
     def update_book(self, isbn):
         if isbn not in self.books:
@@ -116,6 +122,68 @@ class Library:
         print("Member removed successfully!")
 
 
+    # Borrowing Management
+
+    def borrow_book(self, member_id, isbn):
+        if member_id not in self.members:
+            print("Member not found!")
+            return
+
+        if isbn not in self.books:
+            print("Book not found!")
+            return
+
+        book = self.books[isbn]
+        member = self.members[member_id]
+
+        if not book.available:
+            print("Book is already borrowed!")
+            return
+
+        book.available = False
+        member.borrowed_books.append(isbn)
+
+        print(f"Book '{book.title}' borrowed successfully by {member.name}!")
+
+    def return_book(self, member_id, isbn):
+        if member_id not in self.members:
+            print("Member not found!")
+            return
+
+        if isbn not in self.books:
+            print("Book not found!")
+            return
+
+        member = self.members[member_id]
+        book = self.books[isbn]
+
+        if isbn not in member.borrowed_books:
+            print("This member has not borrowed this book!")
+            return
+
+        member.borrowed_books.remove(isbn)
+        book.available = True
+
+        print(f"Book '{book.title}' returned successfully!")
+
+    def view_borrowed_books(self, member_id):
+        if member_id not in self.members:
+            print("Member not found!")
+            return
+
+        member = self.members[member_id]
+
+        if not member.borrowed_books:
+            print("This member has no borrowed books!")
+            return
+
+        print(f"Books borrowed by {member.name}:")
+
+        for isbn in member.borrowed_books:
+            book = self.books[isbn]
+            print(f"{book.isbn} - {book.title} - {book.author}")
+
+
 # Console Interface
 
 def clear_screen():
@@ -170,6 +238,11 @@ def main():
         print("\n  DATA GENERATION")
         print("  10. Generate Random Books")
         print("  11. Generate Random Members")
+
+        print("\n  BORROWING MANAGEMENT")
+        print("  12. Borrow Book")
+        print("  13. Return Book")
+        print("  14. View Borrowed Books")
 
         print("\n  0. Exit")
         print("-" * 50)
@@ -253,6 +326,29 @@ def main():
 
             if count is not None:
                 generate_members(library, count)
+
+        elif choice == "12":
+            print("BORROW BOOK\n")
+
+            member_id = input("Enter Member ID: ").strip()
+            isbn = input("Enter Book ID: ").strip()
+
+            library.borrow_book(member_id, isbn)
+
+        elif choice == "13":
+            print("RETURN BOOK\n")
+
+            member_id = input("Enter Member ID: ").strip()
+            isbn = input("Enter Book ID: ").strip()
+
+            library.return_book(member_id, isbn)
+
+        elif choice == "14":
+            print("VIEW BORROWED BOOKS\n")
+
+            member_id = input("Enter Member ID: ").strip()
+            library.view_borrowed_books(member_id)
+
 
         elif choice == "0":
             print("Goodbye!")
