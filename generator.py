@@ -57,6 +57,7 @@ LAST_NAMES = [
 ]
 
 
+# Generate a chosen number of random books with unique IDs
 def generate_books(library, count):
     generated = 0
 
@@ -80,6 +81,7 @@ def generate_books(library, count):
     print(f"Total books: {len(library.books)}")
 
 
+# Generate a chosen number of random members with unique IDs
 def generate_members(library, count):
     generated = 0
 

@@ -3,7 +3,7 @@
 
 PAGE_SIZE = 10
 
-
+# Display records in pages of 10 items
 def display_paginated(items, title, format_item):
     if not items:
         print("No records found!")
@@ -49,6 +49,7 @@ def display_paginated(items, title, format_item):
             print("Invalid choice!")
 
 
+# Allow the user to search and select a record from a list
 def select_record(items, title, format_item, search_text):
     if not items:
         print("No records available!")
@@ -121,6 +122,7 @@ def select_record(items, title, format_item, search_text):
             print("Invalid choice!")
 
 
+# Show registered members and let the user select one
 def select_member(library):
     members = list(library.members.values())
 
@@ -132,6 +134,7 @@ def select_member(library):
     )
 
 
+# Show available books and let the user select one
 def select_book(library):
     books = [
         book for book in library.books.values()
@@ -146,7 +149,7 @@ def select_book(library):
     )
 
 
-
+# Show the books borrowed by a member and let the user select one
 def select_borrowed_book(library, member):
     if not member.borrowed_books:
         print("\n" + "-" * 50)
@@ -168,14 +171,8 @@ def select_borrowed_book(library, member):
         lambda b: f"{b.isbn} {b.title} {b.author}"
     )
 
-    return select_record(
-        books,
-        "SELECT BORROWED BOOK",
-        lambda b: f"{b.isbn} - {b.title} - {b.author}",
-        lambda b: f"{b.isbn} {b.title} {b.author}"
-    )
 
-
+# Display all library books with pagination
 def show_all_books(library):
     books = list(library.books.values())
 
@@ -189,6 +186,7 @@ def show_all_books(library):
     )
 
 
+# Display all registered members with pagination
 def show_all_members(library):
     members = list(library.members.values())
 
