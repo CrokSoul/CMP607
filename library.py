@@ -12,7 +12,8 @@ from menu_helpers import (
     select_borrowed_book,
     show_all_books,
     show_all_members,
-    display_paginated
+    display_paginated,
+    select_record
 )
 
 from search_book import linear_search, sort_by_popularity
@@ -58,18 +59,25 @@ class Library:
         else:
             print("Book not found!")
 
-# Remove a book if it is not currently borrowed
+# Remove a book if it is not currently borrowed or reserved
     def remove_book(self, isbn):
         if isbn not in self.books:
             print("Book not found!")
             return
 
-        if not self.books[isbn].available:
+        book = self.books[isbn]
+
+        if not book.available:
             print("Borrowed books cannot be removed!")
+            return
+
+        if not book.reservations.is_empty():
+            print("Reserved books cannot be removed!")
             return
 
         del self.books[isbn]
         print("Book removed successfully!")
+
 
 # Update book information without changing its ISBN
     def update_book(self, isbn):
@@ -124,7 +132,7 @@ class Library:
         else:
             print("Member not found!")
 
-# Remove a member if they have no borrowed books
+# Remove a member if they have no borrowed books or reservations
     def remove_member(self, member_id):
         if member_id not in self.members:
             print("Member not found!")
@@ -136,8 +144,14 @@ class Library:
             print("Cannot remove member with borrowed books!")
             return
 
+        for book in self.books.values():
+            if book.reservations.has_member(member_id):
+                print("Cannot remove member with active reservations!")
+                return
+
         del self.members[member_id]
         print("Member removed successfully!")
+
 
 # Borrowing Management
 # Allow a member to borrow an available book
@@ -162,8 +176,8 @@ class Library:
         book.borrow_count += 1
 
         print(f"Book '{book.title}' borrowed successfully by {member.name}!")
-
-# Return a borrowed book and make it available again
+    
+# Return a book, make it available and give it to the next member in the queue
     def return_book(self, member_id, isbn):
         if member_id not in self.members:
             print("Member not found!")
@@ -181,9 +195,25 @@ class Library:
             return
 
         member.borrowed_books.remove(isbn)
-        book.available = True
 
-        print(f"Book '{book.title}' returned successfully!")
+        print(f"Book '{book.title}' returned by {member.name}!")
+
+        if not book.reservations.is_empty():
+            next_member_id = book.reservations.next_member()
+            next_member = self.members[next_member_id]
+
+            next_member.borrowed_books.append(isbn)
+            book.available = False
+            book.borrow_count += 1
+
+            print("\nBook automatically assigned to the next member!")
+            print(f"Member: {next_member.name}")
+            print(f"Member ID: {next_member.member_id}")
+
+        else:
+            book.available = True
+            print("Book is now available!")
+
 
 # Display all books borrowed by a selected member
     def view_borrowed_books(self, member_id):
@@ -202,6 +232,54 @@ class Library:
         for isbn in member.borrowed_books:
             book = self.books[isbn]
             print(f"{book.isbn} - {book.title} - {book.author}")
+
+# Add a member to the waiting queue for a borrowed book
+    def reserve_book(self, member_id, isbn):
+        if member_id not in self.members:
+            print("Member not found!")
+            return
+
+        if isbn not in self.books:
+            print("Book not found!")
+            return
+
+        book = self.books[isbn]
+        member = self.members[member_id]
+
+        if book.available:
+            print("This book is available and does not need a reservation!")
+            return
+
+        if isbn in member.borrowed_books:
+            print("You cannot reserve a book you already borrowed!")
+            return
+
+        if not book.reservations.add_reservation(member_id):
+            print("This member is already in the reservation queue!")
+            return
+
+        print(f"Book '{book.title}' reserved successfully!")
+        print(f"Member: {member.name}")
+        print(f"Queue position: {len(book.reservations.queue)}")
+
+# Display members waiting for a selected book
+    def view_reservations(self, isbn):
+        if isbn not in self.books:
+            print("Book not found!")
+            return
+
+        book = self.books[isbn]
+        reservations = book.reservations.get_reservations()
+
+        if not reservations:
+            print("No reservations for this book!")
+            return
+
+        print(f"Reservation queue for '{book.title}':")
+
+        for position, member_id in enumerate(reservations, start=1):
+            member = self.members[member_id]
+            print(f"{position}. {member.member_id} - {member.name}")
 
 
 # Console Interface
@@ -269,6 +347,10 @@ def main():
         print("\n  SEARCHING AND SORTING")
         print("  15. Advanced Book Search")
         print("  16. Sort Books by Popularity")
+
+        print("\n  RESERVATION MANAGEMENT")
+        print("  17. Reserve Book")
+        print("  18. View Reservations")
 
         print("\n  0. Exit")
         print("-" * 50)
@@ -407,7 +489,6 @@ def main():
             if member is not None:
                 library.view_borrowed_books(member.member_id)
 
-        
         elif choice == "15":
             print("ADVANCED BOOK SEARCH\n")
             print("1. Search by Title")
@@ -492,6 +573,50 @@ def main():
                         f"{book.isbn} - {book.title} - "
                         f"Borrowed {book.borrow_count} times"
                     )
+
+        elif choice == "17":
+            print("RESERVE BOOK\n")
+
+            member = select_member(library)
+
+            if member is not None:
+                borrowed_books = [
+                    book for book in library.books.values()
+                    if not book.available
+                    and book.isbn not in member.borrowed_books
+                ]
+
+                book = select_record(
+                    borrowed_books,
+                    "SELECT BOOK TO RESERVE",
+                    lambda b: f"{b.isbn} - {b.title} - {b.author}",
+                    lambda b: f"{b.isbn} {b.title} {b.author}"
+                )
+
+                if book is not None:
+                    library.reserve_book(member.member_id, book.isbn)
+
+        elif choice == "18":
+            print("VIEW RESERVATIONS\n")
+
+            books = [
+                book for book in library.books.values()
+                if not book.reservations.is_empty()
+            ]
+
+            book = select_record(
+                books,
+                "SELECT BOOK",
+                lambda b: (
+                    f"{b.isbn} - {b.title} "
+                    f"({len(b.reservations.queue)} waiting)"
+                ),
+                lambda b: f"{b.isbn} {b.title}"
+            )
+
+            if book is not None:
+                library.view_reservations(book.isbn)
+
 
         elif choice == "0":
             print("Goodbye!")
